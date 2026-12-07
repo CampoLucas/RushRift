@@ -741,6 +741,7 @@ GameObject:
   - component: {fileID: 1901660842236936672}
   - component: {fileID: 6998907797099666698}
   - component: {fileID: 5402738920482113012}
+  - component: {fileID: 5848395234201135215}
   m_Layer: 9
   m_Name: P_Explosive_BarrelV1
   m_TagString: Enemy
@@ -804,8 +805,8 @@ MonoBehaviour:
     regenRate: 0
     onZeroHealth: 1
   explosionOriginLocalOffset: {x: 0, y: 0, z: 0}
-  explosionRadiusMeters: 20
-  explosionDelaySeconds: 0
+  explosionRadiusMeters: 6
+  explosionDelaySeconds: 0.6
   explosionDamageMax: 100
   explosionDamageMin: 10
   playerLaunchSpeedMaxMetersPerSecond: 100
@@ -854,6 +855,34 @@ MonoBehaviour:
       content: []
       enumType: 0
   animator: []
+--- !u!114 &5848395234201135215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5757582581373598227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e626dc8203e2b064eb4fa52136cbb40f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  barrel: {fileID: 6998907797099666698}
+  ringMaterial: {fileID: 2100000, guid: 50da39632116e25489e4a681c073dd07, type: 2}
+  idleColor: {r: 1, g: 0.8786227, b: 0.3066038, a: 0.35}
+  warningColor: {r: 1, g: 0.05, b: 0.12, a: 1}
+  outerWidth: 0.12
+  pulseWidth: 0.18
+  groundOffset: 0.06
+  segments: 96
+  idleDuration: 2.56
+  warningDuration: 0.35
+  minPulseRadius: 0.3
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 8
+  raycastHeight: 3
+  raycastDistance: 15
 --- !u!1 &7461325564140975828
 GameObject:
   m_ObjectHideFlags: 0

@@ -22,6 +22,11 @@ public class ExplosiveBarrel : MonoBehaviour
     [SerializeField, Tooltip("Explosion radius in meters for detecting targets.")]
     private float explosionRadiusMeters = 6f;
 
+    public float ExplosionRadius => explosionRadiusMeters;
+
+    public Vector3 ExplosionOrigin =>
+        transform.TransformPoint(explosionOriginLocalOffset);
+
     [SerializeField, Tooltip("Optional delay in seconds before executing the explosion logic once triggered.")]
     private float explosionDelaySeconds;
 
@@ -137,18 +142,33 @@ public class ExplosiveBarrel : MonoBehaviour
 
     private void OnApplicationQuit() => applicationIsQuitting = true;
 
+
     private void Update()
     {
-        if (!hasExplosionAlreadyTriggered && runtimeHealthComponent != null)
+        if (!hasExplosionAlreadyTriggered &&
+            runtimeHealthComponent != null)
         {
-            if (!runtimeHealthComponent.IsAlive() || runtimeHealthComponent.Value <= 0f)
+            if (!runtimeHealthComponent.IsAlive() ||
+                runtimeHealthComponent.Value <= 0f)
             {
                 hasExplosionAlreadyTriggered = true;
-                if (explosionDelaySeconds > 0f) StartCoroutine(DelayedExplosion(explosionDelaySeconds));
-                else ExecuteExplosionNow();
+
+                if (explosionDelaySeconds > 0f)
+                {
+                    ActivateExplosionWarning(explosionDelaySeconds);
+
+                    StartCoroutine(
+                        DelayedExplosion(explosionDelaySeconds)
+                    );
+                }
+                else
+                {
+                    ExecuteExplosionNow();
+                }
             }
         }
     }
+
 
     private IEnumerator DelayedExplosion(float delay)
     {
@@ -293,7 +313,12 @@ public class ExplosiveBarrel : MonoBehaviour
             gameObject.SetActive(false);
     }
 
-    public void TriggerExplosionExternal(Vector3? overrideWorldOrigin = null, bool maxImpulse = false, Rigidbody targetRb = null, float delaySeconds = 0f)
+
+    public void TriggerExplosionExternal(
+        Vector3? overrideWorldOrigin = null,
+        bool maxImpulse = false,
+        Rigidbody targetRb = null,
+        float delaySeconds = 0f)
     {
         if (!allowExternalExplosionTrigger) return;
         if (hasExplosionAlreadyTriggered) return;
@@ -302,12 +327,45 @@ public class ExplosiveBarrel : MonoBehaviour
 
         if (delaySeconds > 0f)
         {
-            StartCoroutine(DelayedExternal(overrideWorldOrigin, maxImpulse, targetRb, delaySeconds));
+            ActivateExplosionWarning(delaySeconds);
+
+            StartCoroutine(
+                DelayedExternal(
+                    overrideWorldOrigin,
+                    maxImpulse,
+                    targetRb,
+                    delaySeconds
+                )
+            );
+
             return;
         }
 
-        Vector3 origin = overrideWorldOrigin ?? transform.TransformPoint(explosionOriginLocalOffset);
+        Vector3 origin = overrideWorldOrigin ??
+            transform.TransformPoint(explosionOriginLocalOffset);
+
         ExecuteExplosionAtOrigin(origin, maxImpulse, targetRb);
+    }
+
+    private void ActivateExplosionWarning(float delay)
+    {
+        var indicator =
+            GetComponent<BarrelExplosionIndicator>();
+
+        if (indicator != null)
+            indicator.BeginWarning(delay);
+
+        var flicker =
+            GetComponentInChildren<NeonFireFlicker>();
+
+        if (flicker != null)
+            flicker.BeginWarning(delay);
+
+        var particles =
+            GetComponentInChildren<BarrelEnergyParticles>();
+
+        if (particles != null)
+            particles.BeginWarning(delay);
     }
 
     private IEnumerator DelayedExternal(Vector3? overrideWorldOrigin, bool forceMaxImpulseForPlayerAndRigidbodies, Rigidbody guaranteedImpulseTarget, float delaySeconds)
